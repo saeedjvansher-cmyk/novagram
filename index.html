@@ -1,0 +1,141 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NovaGram | پیام‌رسان</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0b1020;color:#f5f5ff;font-family:Tahoma,Arial}
+.app{max-width:1100px;margin:auto;height:100dvh;display:grid;grid-template-columns:310px 1fr;background:#11182b}
+aside{border-left:1px solid #29334b;padding:20px;overflow:auto}
+.logo{font-size:27px;font-weight:bold;color:#a78bfa;margin-bottom:25px}
+.logo span{color:#60a5fa}
+.search,input{font-family:inherit}
+.search{width:100%;padding:13px;border:1px solid #303b56;border-radius:12px;background:#1a243a;color:white;outline:none}
+h4{color:#8794b1;font-size:12px;margin:25px 5px 12px}
+.person{display:flex;align-items:center;gap:12px;padding:13px 9px;border-radius:12px;cursor:pointer}
+.person:hover,.person.active{background:#263253}
+.avatar{width:44px;height:44px;flex-shrink:0;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#8b5cf6,#3b82f6);font-weight:bold;font-size:18px}
+.details{flex:1;min-width:0}
+.name{font-size:13px;font-weight:bold;margin-bottom:7px}
+.preview{font-size:11px;color:#99a5c0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+main{display:flex;flex-direction:column;min-width:0}
+header{height:75px;border-bottom:1px solid #29334b;display:flex;align-items:center;padding:15px;gap:12px}
+header .status{font-size:11px;color:#4ade80;margin-top:6px}
+.messages{flex:1;padding:20px;overflow-y:auto;display:flex;flex-direction:column;gap:13px}
+.date{text-align:center;color:#8794b1;font-size:11px;margin:10px}
+.msg{max-width:80%;background:#202b43;padding:12px 15px;border-radius:15px 15px 15px 4px;font-size:13px;line-height:2;overflow-wrap:anywhere}
+.msg.mine{align-self:flex-end;background:linear-gradient(135deg,#7654df,#5546b9);border-radius:15px 15px 4px 15px}
+.time{font-size:9px;opacity:.65;text-align:left}
+form{display:flex;gap:9px;padding:14px;border-top:1px solid #29334b}
+form input{flex:1;min-width:0;padding:14px;border:1px solid #303b56;background:#1a243a;color:white;border-radius:12px;outline:none}
+button{border:0;border-radius:12px;background:#8058e8;color:white;padding:12px 17px;font-weight:bold;cursor:pointer}
+button:hover{background:#9875f5}
+.empty{text-align:center;margin:auto;color:#a5b0c9;line-height:2}
+@media(max-width:600px){
+.app{display:block;height:100dvh}
+aside{height:100%;border:0}
+main{display:none;height:100dvh}
+body.open aside{display:none}
+body.open main{display:flex}
+}
+</style>
+</head>
+<body>
+<div class="app">
+<aside>
+<div class="logo">✦ Nova<span>Gram</span></div>
+<input class="search" id="search" placeholder="جستجوی مخاطب...">
+<h4>گفتگوهای شما</h4>
+<div id="people"></div>
+<div style="margin-top:30px;color:#8995b0;font-size:11px;line-height:2">
+✦ ارتباطی مدرن، ساده و سریع<br>
+NovaGram Messenger
+</div>
+</aside>
+<main>
+<header>
+<button id="back" style="display:none">→</button>
+<div class="avatar" id="headAvatar">س</div>
+<div>
+<div id="headName" style="font-size:14px;font-weight:bold">سارا محمدی</div>
+<div class="status">● آنلاین</div>
+</div>
+</header>
+<div class="messages" id="messages"></div>
+<form id="form">
+<input id="message" placeholder="پیام خود را بنویسید..." autocomplete="off">
+<button type="submit">ارسال ➤</button>
+</form>
+</main>
+</div>
+<script>
+const chats=[
+{name:"سارا محمدی",avatar:"س",msgs:[["سلام! خوبی؟ 👋",0],["سلام! ممنون 😊",1],["به NovaGram خوش اومدی!",0]]},
+{name:"علی رضایی",avatar:"ع",msgs:[["سلام علی!",1],["چه خبر؟",0]]},
+{name:"مریم احمدی",avatar:"م",msgs:[["سلام 🌸",0],["خوبی؟",1]]},
+{name:"گروه دوستان",avatar:"گ",msgs:[["سلام به همه!",1],["چه خبر دوستان؟",0]]}
+];
+let active=0;
+const $=id=>document.getElementById(id);
+function renderPeople(){
+$("people").innerHTML="";
+chats.forEach((c,i)=>{
+let p=document.createElement("div");
+p.className="person"+(i===active?" active":"");
+let av=document.createElement("div");
+av.className="avatar";av.textContent=c.avatar;
+let d=document.createElement("div");d.className="details";
+let n=document.createElement("div");n.className="name";n.textContent=c.name;
+let v=document.createElement("div");v.className="preview";v.textContent=c.msgs.at(-1)[0];
+d.append(n,v);p.append(av,d);
+p.onclick=()=>select(i);
+$("people").append(p);
+});
+}
+function renderMessages(){
+$("messages").innerHTML="";
+let date=document.createElement("div");
+date.className="date";date.textContent="امروز";
+$("messages").append(date);
+chats[active].msgs.forEach(m=>{
+let b=document.createElement("div");
+b.className="msg"+(m[1]?" mine":"");
+let t=document.createElement("div");t.textContent=m[0];
+let time=document.createElement("div");
+time.className="time";
+time.textContent=new Date().toLocaleTimeString("fa-IR",{hour:"2-digit",minute:"2-digit"});
+b.append(t,time);$("messages").append(b);
+});
+$("messages").scrollTop=$("messages").scrollHeight;
+}
+function select(i){
+active=i;
+$("headName").textContent=chats[i].name;
+$("headAvatar").textContent=chats[i].avatar;
+document.body.classList.add("open");
+$("back").style.display="block";
+renderPeople();renderMessages();
+}
+$("back").onclick=()=>document.body.classList.remove("open");
+$("search").oninput=e=>{
+let q=e.target.value.trim().toLowerCase();
+[...$("people").children].forEach((p,i)=>{
+p.style.display=chats[i].name.toLowerCase().includes(q)?"flex":"none";
+});
+};
+$("form").onsubmit=e=>{
+e.preventDefault();
+let input=$("message");
+let value=input.value.trim();
+if(!value)return;
+chats[active].msgs.push([value,1]);
+input.value="";
+renderPeople();renderMessages();
+};
+renderPeople();renderMessages();
+</script>
+</body>
+</html>
